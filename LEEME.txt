@@ -1,0 +1,71 @@
+CAMPAMENTO MESTIZO - PROYECTO BASE EP3
+======================================
+
+Ejecución: clase cl.duoc.lspd.Launcher (o mvn javafx:run).
+Mientras no asignes tu implementación de CampistaDAO, la ventana se abre
+y el área de mensajes indica que aún no hay una implementación asignada.
+
+
+ESTRUCTURA
+----------
+cl.duoc.lspd
+  Launcher, App              Inicio de la aplicación (no modificar).
+  model/                     Campista, Semidios, Satiro, Entrenable (no modificar).
+  dao/                       CampistaDAO y PersistenciaException (no modificar).
+  conexion/ConexionBD        Datos de conexión: COMPLETAR.
+  controller/MainController  Controlador de la ventana: asignar el DAO
+                             (marca "EP3"); no modificar el resto.
+resources/cl/duoc/campamento/view
+  main-view.fxml             Ventana principal (no modificar).
+pom.xml                      Agregar el conector JDBC (marca "EP3").
+scripts/                     campamento_mysql.sql y campamento_oracle.sql:
+                             ejecuta el de tu motor (no modificar).
+
+
+MODELO
+------
+Campista (abstracta)
+  int getId() / void setId(int id)          0 mientras no está almacenado.
+  String getNombre() / setNombre(String)    No nulo ni vacío.
+  int getEdad() / setEdad(int)              Entre 10 y 25.
+  int getNivelPoder() / setNivelPoder(int)  Entre 1 y 100.
+  String getTipo()                          "Semidiós" o "Sátiro".
+  double calcularCostoSuministros()         Costo mensual de suministros, en dracmas.
+  Los set lanzan IllegalArgumentException con un mensaje si el dato es inválido.
+
+Semidios extends Campista implements Entrenable
+  Semidios(String nombre, int edad, int nivelPoder, String progenitorDivino,
+           boolean reclamado, boolean disponibleMision)
+  String getProgenitorDivino() / setProgenitorDivino(String)  No nulo ni vacío.
+  boolean isReclamado() / setReclamado(boolean)
+  boolean isDisponibleMision() / setDisponibleMision(boolean)
+  Costo: 20.000 dracmas; +25% si aún no ha sido reclamado (cabaña de Hermes).
+
+Satiro extends Campista
+  Satiro(String nombre, int edad, int nivelPoder, boolean esBuscador)
+  boolean isEsBuscador() / setEsBuscador(boolean)
+  Costo: 14.000 dracmas; +20% si tiene licencia de buscador.
+
+Entrenable (interfaz)
+  boolean isDisponibleMision()
+  void setDisponibleMision(boolean)
+
+
+ACCESO A DATOS
+--------------
+CampistaDAO (interfaz)
+  List<Campista> obtenerTodos()  Todos los campistas, cada uno como Semidios o Satiro,
+                                 con todos sus datos y su id.
+  void insertar(Campista c)      Guarda un involucrado nuevo (el id lo genera la BD).
+  void actualizar(Campista c)    Modifica el involucrado con el mismo id.
+  void eliminar(int id)          Elimina el involucrado con ese id.
+  Todas lanzan PersistenciaException si la operación no puede completarse.
+
+PersistenciaException(String mensaje)
+PersistenciaException(String mensaje, Throwable causa)
+  La ventana muestra getMessage() en el área de mensajes.
+
+ConexionBD
+  static Connection getConnection() throws SQLException
+  Entrega una conexión abierta con los datos URL, USUARIO y CLAVE.
+  Quien la utiliza debe cerrarla.
